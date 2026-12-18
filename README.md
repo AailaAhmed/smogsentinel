@@ -1,4 +1,4 @@
-# 🔥 SmogSentinel
+# SmogSentinel
 
 A dashboard for environmental departments in Punjab. It combines NASA FIRMS satellite fire
 detections with Open-Meteo wind and air-quality data. It then:
