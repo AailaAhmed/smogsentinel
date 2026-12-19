@@ -6,6 +6,7 @@ Open-Meteo air quality is model-based and coarse, not a ground sensor.
 import requests
 
 from config import settings
+from data.http_batch import get_many
 
 _VARS = "pm2_5,pm10,us_aqi"
 
@@ -32,21 +33,8 @@ def fetch_air_quality(lat: float, lon: float) -> dict:
 
 
 def fetch_air_quality_many(cities: list) -> dict:
-    """Air readings for all cities in ONE request. Returns {city_name: air_dict}."""
-    resp = requests.get(
-        settings.OPEN_METEO_AIR_URL,
-        params={
-            "latitude": ",".join(str(c["lat"]) for c in cities),
-            "longitude": ",".join(str(c["lon"]) for c in cities),
-            "current": _VARS,
-            "timezone": "auto",
-        },
-        timeout=settings.HTTP_TIMEOUT_S,
-    )
-    resp.raise_for_status()
-    data = resp.json()
-    if isinstance(data, dict):
-        data = [data]
+    """Air readings for all cities, fetched in small batches. Returns {city_name: air_dict}."""
+    data = get_many(settings.OPEN_METEO_AIR_URL, cities, {"current": _VARS, "timezone": "auto"})
     return {c["name"]: _parse(item) for c, item in zip(cities, data)}
 
 

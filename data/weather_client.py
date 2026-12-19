@@ -7,6 +7,7 @@ Wind speed is in km/h (Open-Meteo default).
 import requests
 
 from config import settings
+from data.http_batch import get_many
 
 _VARS = "wind_speed_10m,wind_direction_10m"
 
@@ -32,24 +33,11 @@ def fetch_wind(lat: float, lon: float) -> dict:
 
 
 def fetch_wind_many(cities: list) -> dict:
-    """Wind for all cities in ONE request (comma-separated coordinates).
+    """Wind for all cities in small batches (several places per request).
 
     Returns {city_name: wind_dict}.
     """
-    resp = requests.get(
-        settings.OPEN_METEO_FORECAST_URL,
-        params={
-            "latitude": ",".join(str(c["lat"]) for c in cities),
-            "longitude": ",".join(str(c["lon"]) for c in cities),
-            "current": _VARS,
-            "timezone": "auto",
-        },
-        timeout=settings.HTTP_TIMEOUT_S,
-    )
-    resp.raise_for_status()
-    data = resp.json()
-    if isinstance(data, dict):  # a single location comes back as one object
-        data = [data]
+    data = get_many(settings.OPEN_METEO_FORECAST_URL, cities, {"current": _VARS, "timezone": "auto"})
     return {c["name"]: _parse(item) for c, item in zip(cities, data)}
 
 

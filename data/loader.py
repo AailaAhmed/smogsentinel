@@ -97,7 +97,7 @@ def load_all_city_conditions(mode: str, cities: list | None = None) -> tuple[dic
         try:
             return _live_all_conditions(_city_key(cities)), False, None
         except Exception as e:  # network, rate limit, bad response
-            return demo_city_conditions(), True, f"Live weather/air failed ({type(e).__name__}); showing demo data."
+            return demo_city_conditions(), True, f"Live weather/air failed ({str(e)[:120]}); showing demo data."
     return demo_city_conditions(), True, None
 
 
