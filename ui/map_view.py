@@ -54,12 +54,12 @@ def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km
     cities = pd.DataFrame([{
         "name": c["name"], "lat": c["lat"], "lon": c["lon"],
         "color": hex_to_rgb(hex_by_city.get(c["name"], "#9e9e9e")) + [230 if c["name"] in highlighted else 120],
-        "size": 9 if c["name"] == city["name"] else (8 if c["name"] in highlighted else 5),
+        "radius_m": 7000 if c["name"] == city["name"] else (6000 if c["name"] in highlighted else 4000),
         "label": c["name"] + (" (downwind of selected hotspot)" if c["name"] in highlighted else ""),
     } for c in CITIES])
     layers.append(pdk.Layer("ScatterplotLayer", data=cities, get_position=["lon", "lat"], get_fill_color="color",
-                            get_radius="size", radius_units="pixels", get_line_color=[0, 0, 0],
-                            stroked=True, line_width_min_pixels=2, pickable=True))
+                            get_radius="radius_m", radius_min_pixels=5, radius_max_pixels=12,
+                            get_line_color=[0, 0, 0], stroked=True, line_width_min_pixels=2, pickable=True))
     layers.append(pdk.Layer("TextLayer", data=cities, get_position=["lon", "lat"], get_text="name",
                             get_size=13, get_color=[20, 20, 20], get_pixel_offset=[0, -18]))
 
