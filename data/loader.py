@@ -72,11 +72,16 @@ def _live_fires(bbox: tuple, days: int, map_key: str) -> pd.DataFrame:
     return firms_client.fetch_fires(bbox, days, map_key)
 
 
+def _city_key(cities: list) -> tuple:
+    return tuple((c["name"], c["lat"], c["lon"]) for c in cities)
+
+
 @st.cache_data(ttl=settings.FETCH_CACHE_TTL_S, show_spinner="Fetching wind and air quality...")
-def _live_all_conditions() -> dict:
-    winds = weather_client.fetch_wind_many(CITIES)
-    airs = air_quality_client.fetch_air_quality_many(CITIES)
-    return {c["name"]: {"wind": winds[c["name"]], "air": airs[c["name"]]} for c in CITIES}
+def _live_all_conditions(city_key: tuple) -> dict:
+    cities = [{"name": n, "lat": a, "lon": b} for n, a, b in city_key]
+    winds = weather_client.fetch_wind_many(cities)
+    airs = air_quality_client.fetch_air_quality_many(cities)
+    return {c["name"]: {"wind": winds[c["name"]], "air": airs[c["name"]]} for c in cities}
 
 
 def _now() -> str:
@@ -85,19 +90,21 @@ def _now() -> str:
 
 # ---------- public functions ----------
 
-def load_all_city_conditions(mode: str) -> tuple[dict, bool, str | None]:
+def load_all_city_conditions(mode: str, cities: list | None = None) -> tuple[dict, bool, str | None]:
     """Air and wind for every listed city. Returns (conditions, is_demo, warning)."""
+    cities = cities or CITIES
     if mode == "Live":
         try:
-            return _live_all_conditions(), False, None
+            return _live_all_conditions(_city_key(cities)), False, None
         except Exception as e:  # network, rate limit, bad response
             return demo_city_conditions(), True, f"Live weather/air failed ({type(e).__name__}); showing demo data."
     return demo_city_conditions(), True, None
 
 
-def load_city_data(city_name: str, mode: str, days: int) -> CityData:
-    """Fires + wind + air for one city, live or demo."""
-    city = get_city(city_name)
+def load_city_data(city_name: str, mode: str, days: int, cities: list | None = None) -> CityData:
+    """Fires + wind + air for one city, live or demo. `cities` = built-in plus any the user added."""
+    cities = cities or CITIES
+    city = get_city(city_name, cities)
     warnings = []
     is_demo = mode != "Live"
 
@@ -111,13 +118,15 @@ def load_city_data(city_name: str, mode: str, days: int) -> CityData:
     if fires is None:
         fires = demo_fires(days)
 
-    conditions, cond_demo, cond_warning = load_all_city_conditions("Demo" if is_demo else mode)
+    conditions, cond_demo, cond_warning = load_all_city_conditions("Demo" if is_demo else mode, cities)
     if cond_warning:
         warnings.append(cond_warning)
     if cond_demo and not is_demo:
         is_demo = True
         fires = demo_fires(days)  # keep fires and weather from the same week
     cond = conditions.get(city_name, {"wind": {}, "air": {}})
+    if city_name not in conditions:
+        warnings.append(f"No saved demo readings for {city_name}. Switch to Live to see its air and wind.")
 
     fetched_at = demo_meta().get("captured_at", "saved week") if is_demo else _now()
     return CityData(

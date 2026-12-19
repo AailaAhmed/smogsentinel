@@ -43,6 +43,22 @@ def main(cities: list, top: int) -> None:
             if brief["source"].startswith("AI"):
                 out["briefs"][h["hotspot_id"]] = {k: brief[k] for k in ("summary", "checklist", "urdu_message")}
 
+    cd = load_city_data(cities[0], "Demo", settings.MAX_FIRMS_DAYS)
+    hotspots = get_hotspots(cd.fires)
+    city_rank = rank_cities(cd.extra["all_conditions"], hotspots, settings.DEFAULT_RADIUS_KM)
+    from ai import prompts  # noqa: E402
+    from ai.client import ask  # noqa: E402
+    msg = ask([{"role": "system", "content": prompts.BULLETIN_SYSTEM},
+               {"role": "user", "content": json.dumps({"cities": city_rank.drop(columns=["hex"]).to_dict("records")},
+                                                      default=str)}], json_mode=True)
+    try:
+        parsed = json.loads(msg.content or "{}")
+        if parsed.get("english_summary") and parsed.get("urdu_summary"):
+            out["bulletin"] = {"english_summary": parsed["english_summary"], "urdu_summary": parsed["urdu_summary"]}
+            print("bulletin saved")
+    except json.JSONDecodeError:
+        print("bulletin: AI answer was not valid JSON, skipped")
+
     with open(DEMO_DIR / "demo_ai_outputs.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False, default=str)
     print("Saved", DEMO_DIR / "demo_ai_outputs.json")

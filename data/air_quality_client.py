@@ -48,3 +48,27 @@ def fetch_air_quality_many(cities: list) -> dict:
     if isinstance(data, dict):
         data = [data]
     return {c["name"]: _parse(item) for c, item in zip(cities, data)}
+
+
+def fetch_air_history_many(cities: list, start_date: str, end_date: str) -> dict:
+    """Hourly past air quality for all cities. Returns {city_name: [{"time", "pm2_5", "pm10", "us_aqi"}, ...]}."""
+    resp = requests.get(
+        settings.OPEN_METEO_AIR_URL,
+        params={
+            "latitude": ",".join(str(c["lat"]) for c in cities),
+            "longitude": ",".join(str(c["lon"]) for c in cities),
+            "hourly": _VARS, "start_date": start_date, "end_date": end_date, "timezone": settings.LOCAL_TZ,
+        },
+        timeout=60,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    if isinstance(data, dict):
+        data = [data]
+    out = {}
+    for c, item in zip(cities, data):
+        h = item.get("hourly", {})
+        out[c["name"]] = [{"time": t, "pm2_5": a, "pm10": b, "us_aqi": q}
+                          for t, a, b, q in zip(h.get("time", []), h.get("pm2_5", []), h.get("pm10", []),
+                                                h.get("us_aqi", []))]
+    return out

@@ -1,7 +1,8 @@
 {
-  "captured_at": "sample peak-smog week, 10-14 Nov 2026",
-  "note": "SAMPLE data shaped like a smog episode. Replace with --live before the final demo.",
-  "fire_rows": 113,
+  "captured_at": "real data from 10 Nov to 14 Nov 2026, readings at 2026-11-14 00:00 PKT (NASA FIRMS, Open-Meteo)",
+  "note": "Real past data from NASA FIRMS and Open-Meteo.",
+  "is_real": true,
+  "fire_rows": 1686,
   "fetch_bbox": [
     69.0,
     27.5,

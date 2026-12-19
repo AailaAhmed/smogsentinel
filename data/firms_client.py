@@ -26,21 +26,25 @@ def empty_fires() -> pd.DataFrame:
     return pd.DataFrame(columns=COLUMNS)
 
 
-def fetch_fires(bbox: tuple, days: int, map_key: str) -> pd.DataFrame:
+def fetch_fires(bbox: tuple, days: int, map_key: str, date: str | None = None,
+                source: str | None = None) -> pd.DataFrame:
     """Return recent fire detections with our column names.
 
     bbox = (west, south, east, north). Raises on network or key errors so the
     loader can fall back to demo data.
+    date = "YYYY-MM-DD" to get past data: FIRMS returns DATE to DATE + (days - 1).
     """
     if not map_key:
         raise RuntimeError("FIRMS_MAP_KEY is missing")
     days = max(1, min(int(days), settings.MAX_FIRMS_DAYS))
     url = settings.FIRMS_URL.format(
         key=map_key,
-        source=settings.FIRMS_SOURCE,
+        source=source or settings.FIRMS_SOURCE,
         bbox=",".join(str(v) for v in bbox),
         days=days,
     )
+    if date:
+        url += f"/{date}"
     resp = requests.get(url, timeout=settings.HTTP_TIMEOUT_S)
     resp.raise_for_status()
     text = resp.text.strip()

@@ -42,6 +42,7 @@ ACTION_MONITOR = "Monitor"
 ALLOWED_ACTIONS = [ACTION_URGENT, ACTION_INSPECT, ACTION_MONITOR, ACTION_REGIONAL]
 URGENT_FRP_THRESHOLD = 20.0
 OUTLOOK_ETA_LIMIT_H = 6.0
+BULLETIN_MAX_CITIES = 10  # cities listed in the bulletin (plus any with a smoke warning)
 
 # --- Cases ---
 STATUS_OPTIONS = [
@@ -59,14 +60,18 @@ AGENT_MAX_ROUNDS = 6
 AGENT_TOP_N = 3
 
 # --- Data sources ---
-FIRMS_SOURCE = "VIIRS_SNPP_NRT"
+FIRMS_SOURCE = "VIIRS_NOAA20_NRT"
 FIRMS_URL = "https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{source}/{bbox}/{days}"
 OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+OPEN_METEO_HISTORY_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+FIRMS_ARCHIVE_SOURCE = "VIIRS_NOAA21_NRT"  # used if near-real-time data for an older date is empty
+LOCAL_TZ = "Asia/Karachi"
 HTTP_TIMEOUT_S = 20
 
 # --- Caching ---
 FETCH_CACHE_TTL_S = 600  # about 10 minutes
 
-DEMO_BANNER = "DEMO DATA (saved peak-smog week)"
+DEMO_BANNER = "DEMO DATA"
 AI_LABEL = "AI-generated, verify before acting."

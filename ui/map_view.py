@@ -6,13 +6,15 @@ from config import settings
 from config.cities import CITIES
 from core.exposure import downwind_cities, downwind_direction
 from core.geo import cone_polygon, destination_point
-from utils.formatting import hex_to_rgb, score_colour
+from utils.formatting import hex_to_rgb, place_label, score_colour
 
 
-def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km: float) -> None:
+def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km: float,
+               cities: list | None = None) -> None:
     """Hotspots (colour = score, size = FRP), city marker, wind line, upwind cone,
     and a downwind cone for the selected hotspot."""
     city, wind = city_data.city, city_data.wind or {}
+    cities = cities or CITIES
     layers = []
     wind_from = wind.get("direction_from_deg")
 
@@ -33,14 +35,15 @@ def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km
         layers.append(pdk.Layer("PolygonLayer", data=[{"polygon": down, "name": "Downwind cone"}],
                                 get_polygon="polygon", get_fill_color=[229, 57, 53, 35],
                                 get_line_color=[229, 57, 53, 160], line_width_min_pixels=1))
-        highlighted = downwind_cities(selected, wind, CITIES, radius_km)
+        highlighted = downwind_cities(selected, wind, cities, radius_km)
 
     if ranked is not None and not ranked.empty:
-        pts = ranked[["hotspot_id", "lat", "lon", "score", "max_frp", "upwind"]].copy()
+        pts = ranked[["hotspot_id", "lat", "lon", "score", "max_frp", "upwind", "distance_km", "bearing_deg"]].copy()
         pts["color"] = pts["score"].apply(score_colour)
         pts["radius"] = 800 + pts["max_frp"].clip(upper=100) * 80
-        pts["label"] = pts.apply(lambda r: f"Hotspot {r.hotspot_id} · score {int(r.score)}"
-                                 + (" · upwind" if r.upwind else ""), axis=1)
+        pts["label"] = pts.apply(lambda r: f"Possible fire {place_label(r.distance_km, r.bearing_deg, city['name'])}"
+                                 f" · priority {int(r.score)}"
+                                 + (" · smoke can reach the city" if r.upwind else ""), axis=1)
         layers.append(pdk.Layer("ScatterplotLayer", data=pts, get_position=["lon", "lat"],
                                 get_fill_color="color", get_radius="radius", radius_min_pixels=3,
                                 stroked=True, get_line_color=[40, 40, 40], line_width_min_pixels=1,
@@ -56,7 +59,7 @@ def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km
         "color": hex_to_rgb(hex_by_city.get(c["name"], "#9e9e9e")) + [230 if c["name"] in highlighted else 120],
         "radius_m": 7000 if c["name"] == city["name"] else (6000 if c["name"] in highlighted else 4000),
         "label": c["name"] + (" (downwind of selected hotspot)" if c["name"] in highlighted else ""),
-    } for c in CITIES])
+    } for c in cities])
     layers.append(pdk.Layer("ScatterplotLayer", data=cities, get_position=["lon", "lat"], get_fill_color="color",
                             get_radius="radius_m", radius_min_pixels=5, radius_max_pixels=12,
                             get_line_color=[0, 0, 0], stroked=True, line_width_min_pixels=2, pickable=True))
@@ -67,7 +70,9 @@ def render_map(city_data, ranked, selected: dict | None, city_ranking, radius_km
     st.pydeck_chart(pdk.Deck(layers=layers, initial_view_state=view, map_provider="carto",
                              map_style=pdk.map_styles.CARTO_LIGHT, tooltip={"text": "{label}"}),
                     width="stretch")
-    st.caption("Blue cone = upwind of the city (where smoke may come from). Red cone = downwind of the "
-               "selected hotspot (estimated exposure, direction only, not a dispersion model).")
+    st.caption("**How to read the map:** dots are possible fires (red = check first, green = lower priority; "
+               "bigger = stronger fire). **Blue area** = the direction the wind is coming from, so fires inside it "
+               "can send smoke to the city. **Red area** = where smoke from the selected fire may drift "
+               "(direction only). Tap a dot for details.")
     if highlighted:
-        st.caption("Cities in the downwind cone: " + ", ".join(highlighted))
+        st.caption("Cities that smoke from the selected fire may reach: " + ", ".join(highlighted))

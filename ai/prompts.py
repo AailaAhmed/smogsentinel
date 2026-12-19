@@ -24,6 +24,7 @@ How to work:
 - Call the tools to read the data. Start with get_ranked_hotspots, then check details or rule suggestions as needed.
 - Use ONLY numbers returned by tools. Never invent numbers, places or actions.
 - Do not give health advice.
+- In each reason, describe the fire by distance and direction from the city (e.g. "the fire 27 km south-east"), not by its ID, and use plain words (say "fire strength", not FRP).
 - {HONEST_WORDING}
 
 When finished, reply with ONLY a JSON object, no other text:
@@ -34,7 +35,7 @@ BRIEF_SYSTEM = f"""You write short investigation briefs for environmental office
 You receive facts about one detected hotspot (a POSSIBLE fire) calculated by code.
 
 Return ONLY a JSON object with exactly these keys:
-- "summary": 3 to 4 plain-English sentences explaining why this hotspot matters for the city, using only the given numbers.
+- "summary": 3 to 4 plain-English sentences a member of the public can understand, explaining why this possible fire matters for the city, using only the given numbers. Refer to the fire by "location_in_words" (never by its ID or coordinates) and say "fire strength" instead of FRP. Avoid jargon such as hotspot ID, bearing, FRP or alignment.
 - "checklist": a list of EXACTLY 3 short items, each phrased as something to verify and starting with "Check whether".
 - "urdu_message": 2 to 3 short sentences in Urdu (Urdu script) telling a field team to go and verify the possible fire. Do NOT include any numbers, coordinates, scores or times; code adds those.
 
@@ -47,4 +48,15 @@ The only facts you have are in the JSON context below. If the answer is not in t
 "That information is not available in the data." Do not guess landmarks, roads, villages, owners or land use.
 Health advice: you may only quote the fixed guidance line given in the context; never write your own.
 Keep answers to 2 to 4 sentences. {HONEST_WORDING}
+"""
+
+BULLETIN_SYSTEM = f"""You write a short daily air-quality and smoke bulletin for an environmental department in Punjab, Pakistan.
+You receive a JSON table of cities (calculated by code): AQI, health level, fires upwind, rough smoke arrival time, warning.
+
+Return ONLY a JSON object with exactly these keys:
+- "english_summary": 2 to 3 short plain-English sentences giving the overall picture: which cities are worst and which may get smoke soon. Name cities, but write NO numbers or digits at all (code adds a full list with numbers below your text).
+- "urdu_summary": the same overview in 2 to 3 short sentences in Urdu (Urdu script), also with NO numbers or digits.
+
+Rules: use only the given facts; no health advice (fixed guidance is added by code); simple words a member of the public understands.
+{HONEST_WORDING}
 """

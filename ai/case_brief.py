@@ -9,7 +9,7 @@ import json
 from ai import prompts
 from ai.client import AIUnavailable, ask, has_key
 from ai.tools import conditions_summary, hotspot_details
-from utils.formatting import fmt_eta, maps_link
+from utils.formatting import fire_strength, fmt_eta, maps_link, place_label
 
 FALLBACK_URDU = (
     "ممکنہ آگ کے مقام کی تصدیق کے لیے ٹیم روانہ کریں۔ "
@@ -21,7 +21,7 @@ def build_dispatch(urdu_message: str, hotspot: dict, action: str) -> str:
     """Urdu sentences from the AI + facts filled in by code."""
     return (
         f"{urdu_message.strip()}\n\n"
-        f"📍 {maps_link(hotspot['lat'], hotspot['lon'])}\n"
+        f"Location: {maps_link(hotspot['lat'], hotspot['lon'])}\n"
         f"Priority score: {int(hotspot['score'])}/100\n"
         f"Smoke ETA: {fmt_eta(hotspot.get('eta_hours'))}\n"
         f"Action: {action}"
@@ -30,12 +30,16 @@ def build_dispatch(urdu_message: str, hotspot: dict, action: str) -> str:
 
 def template_brief(hotspot: dict, city_name: str) -> dict:
     """Non-AI brief written by code, used when AI is unavailable."""
-    up = "upwind of" if hotspot["upwind"] else "not upwind of"
+    where = place_label(hotspot["distance_km"], hotspot["bearing_deg"], city_name)
+    reach = ("The wind is blowing its smoke towards the city"
+             + (f", and the smoke could arrive in about {hotspot['eta_hours']:.0f} hours."
+                if hotspot.get("eta_hours") == hotspot.get("eta_hours") and hotspot.get("eta_hours") else ".")
+             if hotspot["upwind"] else "Right now the wind is not blowing its smoke towards the city.")
     summary = (
-        f"Detected hotspot {hotspot['hotspot_id']} is {hotspot['distance_km']:.0f} km from {city_name} and "
-        f"{up} the city at the current wind. It was seen on {int(hotspot['days_seen'])} day(s) with "
-        f"{int(hotspot['detections'])} detection(s) and a max FRP of {hotspot['max_frp']:.1f} MW. "
-        f"Its estimated priority is {int(hotspot['score'])}/100. This is a possible fire and needs verification."
+        f"Satellites detected a possible fire {where}. {reach} "
+        f"It was seen on {int(hotspot['days_seen'])} day(s) and its fire strength is "
+        f"{fire_strength(hotspot['max_frp'])[0].lower() + fire_strength(hotspot['max_frp'])[1:]}. "
+        f"Its priority is {int(hotspot['score'])} out of 100. It has not been confirmed and needs checking on the ground."
     )
     checklist = [
         "Check whether there is active burning or fresh burn marks at the location.",
@@ -66,7 +70,9 @@ def generate_case_brief(hotspot: dict, city_data, action: str | None = None,
 
     if brief is None and has_key():
         facts = {"hotspot": hotspot_details(hotspot), "city_conditions": conditions_summary(city_data),
-                 "suggested_action": action}
+                 "suggested_action": action,
+                 "location_in_words": place_label(hotspot["distance_km"], hotspot["bearing_deg"], city_name),
+                 "fire_strength_in_words": fire_strength(hotspot["max_frp"])}
         try:
             msg = ask([
                 {"role": "system", "content": prompts.BRIEF_SYSTEM},

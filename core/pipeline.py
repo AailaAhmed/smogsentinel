@@ -24,10 +24,10 @@ def rank_hotspots(city_data, radius_km: float = settings.DEFAULT_RADIUS_KM,
 
 
 def rank_cities(all_conditions: dict, hotspots: pd.DataFrame,
-                radius_km: float = settings.DEFAULT_RADIUS_KM) -> pd.DataFrame:
+                radius_km: float = settings.DEFAULT_RADIUS_KM, cities: list | None = None) -> pd.DataFrame:
     """City hazard ranking: one row per city, highest AQI first."""
     rows = []
-    for city in CITIES:
+    for city in cities or CITIES:
         cond = all_conditions.get(city["name"], {})
         wind, air = cond.get("wind", {}) or {}, cond.get("air", {}) or {}
         exp = city_exposure(city, hotspots, wind, air, radius_km)

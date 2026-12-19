@@ -1,4 +1,4 @@
-# SmogSentinel
+# 🔥 SmogSentinel
 
 A dashboard for environmental departments in Punjab. It combines NASA FIRMS satellite fire
 detections with Open-Meteo wind and air-quality data. It then:
@@ -35,13 +35,19 @@ Run the tests with `python -m pytest -q`.
 
 ## Demo data
 
-`data/demo/` ships with a **sample** smog week so the app works offline from day one. Before the
-final demo, save a real day:
+`data/demo/` ships with a made-up **SAMPLE** week so the app works offline from day one (the banner says
+so). Before presenting, replace it with a **real** past smog week:
 
 ```bash
-python scripts/make_demo_data.py --live     # real fires, wind and air for all cities
+python scripts/make_demo_data.py --history 2026-11-14   # real fires, air and wind for 10-14 Nov 2026
 python scripts/pregenerate_ai.py --city Lahore --top 5   # save AI outputs for demo mode
 ```
+
+## Cities
+
+31 built-in cities (Punjab's main district cities plus Islamabad) live in `config/cities.py`. Users can
+add any other Pakistani city or town in the sidebar ("Add a city"); it is found with the free Open-Meteo
+geocoding service.
 
 ## Folder map
 

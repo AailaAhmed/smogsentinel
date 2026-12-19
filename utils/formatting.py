@@ -48,3 +48,29 @@ def score_colour(score) -> list:
 def hex_to_rgb(hex_colour: str) -> list:
     h = hex_colour.lstrip("#")
     return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+COMPASS_WORDS = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
+                 "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
+
+
+def direction_word(deg) -> str:
+    return COMPASS_WORDS.get(compass(deg), "?")
+
+
+def place_label(distance_km, bearing_deg, city_name: str) -> str:
+    """Plain-language location, e.g. '27 km east of Lahore'."""
+    return f"{distance_km:.0f} km {direction_word(bearing_deg)} of {city_name}"
+
+
+def fire_strength(frp) -> str:
+    """Turn FRP (MW) into words people understand."""
+    frp = float(frp or 0)
+    word = "Low" if frp < 10 else ("Medium" if frp < 30 else "High")
+    return f"{word} ({frp:.0f} MW)"
+
+
+def eta_short(hours) -> str:
+    if hours is None or hours != hours:
+        return "—"
+    return "under 1 hour" if hours < 1 else f"about {hours:.0f} h"

@@ -51,3 +51,32 @@ def fetch_wind_many(cities: list) -> dict:
     if isinstance(data, dict):  # a single location comes back as one object
         data = [data]
     return {c["name"]: _parse(item) for c, item in zip(cities, data)}
+
+
+def fetch_wind_history_many(cities: list, start_date: str, end_date: str) -> dict:
+    """Hourly past wind for all cities. Returns {city_name: [{"time", "speed_kmh", "direction_from_deg"}, ...]}."""
+    params = {
+        "latitude": ",".join(str(c["lat"]) for c in cities),
+        "longitude": ",".join(str(c["lon"]) for c in cities),
+        "hourly": _VARS, "start_date": start_date, "end_date": end_date, "timezone": settings.LOCAL_TZ,
+    }
+    last_error = None
+    for url in (settings.OPEN_METEO_HISTORY_URL, settings.OPEN_METEO_FORECAST_URL):
+        try:
+            resp = requests.get(url, params=params, timeout=60)
+            resp.raise_for_status()
+            data = resp.json()
+            break
+        except requests.RequestException as e:
+            last_error = e
+    else:
+        raise RuntimeError(f"Open-Meteo wind history failed: {last_error}")
+    if isinstance(data, dict):
+        data = [data]
+    out = {}
+    for c, item in zip(cities, data):
+        h = item.get("hourly", {})
+        out[c["name"]] = [{"time": t, "speed_kmh": s, "direction_from_deg": d}
+                          for t, s, d in zip(h.get("time", []), h.get("wind_speed_10m", []),
+                                             h.get("wind_direction_10m", []))]
+    return out
