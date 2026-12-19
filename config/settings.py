@@ -52,9 +52,9 @@ STATUS_OPTIONS = [
 ]
 
 # --- AI (Groq) ---
-GROQ_MODEL = "llama-3.3-70b-versatile"  # confirm in Groq Console before the event
+GROQ_MODEL = "openai/gpt-oss-120b"  # confirm in Groq Console before the event
 AI_TEMPERATURE = 0.2
-AI_MAX_TOKENS = 900
+AI_MAX_TOKENS = 2000
 AGENT_MAX_ROUNDS = 6
 AGENT_TOP_N = 3
 
