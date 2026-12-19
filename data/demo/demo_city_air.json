@@ -1,0 +1,135 @@
+{
+  "captured_at": "sample peak-smog week, 10-14 Nov 2026",
+  "cities": {
+    "Lahore": {
+      "wind": {
+        "speed_kmh": 9,
+        "direction_from_deg": 110,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 285,
+        "pm10": 340,
+        "us_aqi": 377,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Faisalabad": {
+      "wind": {
+        "speed_kmh": 7,
+        "direction_from_deg": 100,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 190,
+        "pm10": 240,
+        "us_aqi": 239,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Rawalpindi": {
+      "wind": {
+        "speed_kmh": 5,
+        "direction_from_deg": 130,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 120,
+        "pm10": 170,
+        "us_aqi": 184,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Islamabad": {
+      "wind": {
+        "speed_kmh": 5,
+        "direction_from_deg": 135,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 98,
+        "pm10": 140,
+        "us_aqi": 173,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Gujranwala": {
+      "wind": {
+        "speed_kmh": 8,
+        "direction_from_deg": 115,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 225,
+        "pm10": 280,
+        "us_aqi": 275,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Multan": {
+      "wind": {
+        "speed_kmh": 6,
+        "direction_from_deg": 95,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 140,
+        "pm10": 190,
+        "us_aqi": 195,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Sialkot": {
+      "wind": {
+        "speed_kmh": 8,
+        "direction_from_deg": 120,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 160,
+        "pm10": 210,
+        "us_aqi": 210,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Sheikhupura": {
+      "wind": {
+        "speed_kmh": 8,
+        "direction_from_deg": 105,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 240,
+        "pm10": 300,
+        "us_aqi": 290,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Kasur": {
+      "wind": {
+        "speed_kmh": 10,
+        "direction_from_deg": 95,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 265,
+        "pm10": 320,
+        "us_aqi": 330,
+        "time": "2026-11-14T13:00"
+      }
+    },
+    "Sahiwal": {
+      "wind": {
+        "speed_kmh": 7,
+        "direction_from_deg": 100,
+        "time": "2026-11-14T13:00"
+      },
+      "air": {
+        "pm2_5": 150,
+        "pm10": 200,
+        "us_aqi": 200,
+        "time": "2026-11-14T13:00"
+      }
+    }
+  }
+}
