@@ -1,4 +1,4 @@
-# 🔥 SmogSentinel
+# SmogSentinel
 
 A dashboard for environmental departments in Punjab. It combines NASA FIRMS satellite fire
 detections with Open-Meteo wind and air-quality data. It then:
@@ -10,38 +10,6 @@ detections with Open-Meteo wind and air-quality data. It then:
 **Python calculates, AI explains.** Every score, distance and ETA comes from code. The AI picks
 actions only from a fixed list, and code checks its answers. Health guidance is fixed text from
 `config/hazard_levels.py`.
-
-## Run it on your computer
-
-```bash
-git clone https://github.com/<your-team>/smogsentinel.git
-cd smogsentinel
-python -m venv venv
-# Windows: venv\Scripts\activate      Mac/Linux: source venv/bin/activate
-pip install -r requirements.txt
-copy .streamlit\secrets.toml.example .streamlit\secrets.toml   # Mac/Linux: cp ...
-# put your keys in .streamlit/secrets.toml (Demo mode works without keys)
-streamlit run app.py
-```
-
-Run the tests with `python -m pytest -q`.
-
-## Keys (both free)
-
-| Key | Where to get it |
-| --- | --- |
-| `FIRMS_MAP_KEY` | https://firms.modaps.eosdis.nasa.gov/api/map_key/ (sent by email) |
-| `GROQ_API_KEY` | https://console.groq.com/keys |
-
-## Demo data
-
-`data/demo/` ships with a made-up **SAMPLE** week so the app works offline from day one (the banner says
-so). Before presenting, replace it with a **real** past smog week:
-
-```bash
-python scripts/make_demo_data.py --history 2026-11-14   # real fires, air and wind for 10-14 Nov 2026
-python scripts/pregenerate_ai.py --city Lahore --top 5   # save AI outputs for demo mode
-```
 
 ## Cities
 
